@@ -294,21 +294,22 @@ export function registerTools(
     "log_checkin",
     {
       title: "Log daily check-in",
-      description: "Save today's (or a given day's) how-you-feel check-in: knee and elbow pain 0-5 (0 = none), energy 1-5 (5 = great), stress 1-5 (5 = high), and an optional short note. Saving the same date again replaces it. Only call this when the user gives you their check-in.",
+      description: "Save today's (or a given day's) how-you-feel check-in: knee, elbow and shoulder pain 0-5 (0 = none), energy 1-5 (5 = great), stress 1-5 (5 = high), and an optional short note. Saving the same date again replaces it. Only call this when the user gives you their check-in.",
       inputSchema: {
         date: DATE.describe("Day the check-in is for, YYYY-MM-DD (the user's local date)."),
         knee: z.number().int().min(0).max(5).nullable().optional().describe("Knee pain 0-5."),
         elbow: z.number().int().min(0).max(5).nullable().optional().describe("Elbow pain 0-5."),
+        shoulder: z.number().int().min(0).max(5).nullable().optional().describe("Shoulder pain 0-5."),
         energy: z.number().int().min(1).max(5).nullable().optional().describe("Energy 1-5."),
         stress: z.number().int().min(1).max(5).nullable().optional().describe("Stress 1-5."),
         note: z.string().max(200).nullable().optional().describe("Optional short note."),
       },
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
-    async ({ date, knee, elbow, energy, stress, note }) => {
+    async ({ date, knee, elbow, shoulder, energy, stress, note }) => {
       try {
         const { kv, user } = needStore();
-        const c = { date, knee: knee ?? null, elbow: elbow ?? null, energy: energy ?? null, stress: stress ?? null, note: note ?? null, at: new Date().toISOString() };
+        const c = { date, knee: knee ?? null, elbow: elbow ?? null, shoulder: shoulder ?? null, energy: energy ?? null, stress: stress ?? null, note: note ?? null, at: new Date().toISOString() };
         await saveCheckin(kv, user, c);
         return jsonResult({ saved: c });
       } catch (err) {
@@ -321,7 +322,7 @@ export function registerTools(
     "get_checkins",
     {
       title: "Daily check-ins",
-      description: "Read saved daily check-ins (knee/elbow pain 0-5, energy 1-5, stress 1-5, note) over a date range, one row per day that has one.",
+      description: "Read saved daily check-ins (knee/elbow/shoulder pain 0-5, energy 1-5, stress 1-5, note) over a date range, one row per day that has one.",
       inputSchema: { start_date: DATE.describe("Inclusive start."), end_date: DATE.describe("Inclusive end.") },
       annotations: READ_ONLY,
     },

@@ -7,6 +7,8 @@ export type Checkin = {
   date: string;
   knee: number | null;
   elbow: number | null;
+  /** Added Dec 2026; older check-ins don't have it. */
+  shoulder?: number | null;
   energy: number | null;
   stress: number | null;
   note: string | null;
